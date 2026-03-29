@@ -1,0 +1,111 @@
+# REGISTRO-WEB
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Formulario Simple</title>
+  <style>
+    body{
+      font-family: Arial;
+      background:#0a192f;
+      color:white;
+      text-align:center;
+      padding:40px;
+    }
+    input, textarea{
+      display:block;
+      margin:10px auto;
+      padding:10px;
+      width:250px;
+      border-radius:5px;
+      border:none;
+    }
+    button{
+      padding:10px 20px;
+      background:#00d4ff;
+      border:none;
+      cursor:pointer;
+      font-weight:bold;
+    }
+    .card{
+      background:#112240;
+      margin:10px;
+      padding:10px;
+      border-radius:8px;
+    }
+  </style>
+</head>
+<body>
+
+<h1>📋 Registro</h1>
+
+<input type="text" id="nombre" placeholder="Nombre">
+<input type="email" id="correo" placeholder="Correo">
+<textarea id="mensaje" placeholder="Mensaje"></textarea>
+
+<button onclick="guardar()">Guardar</button>
+
+<h2>📊 Datos Guardados</h2>
+<div id="lista"></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-app.js";
+import { getFirestore, collection, addDoc, getDocs } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-firestore.js";
+
+// 🔴 CONFIGURA ESTO DESDE FIREBASE
+const firebaseConfig = {
+  apiKey: "TU_API_KEY",
+  authDomain: "TU_DOMINIO",
+  projectId: "TU_PROJECT_ID"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+// GUARDAR
+window.guardar = async function(){
+  const nombre = document.getElementById("nombre").value;
+  const correo = document.getElementById("correo").value;
+  const mensaje = document.getElementById("mensaje").value;
+
+  if(!nombre || !correo){
+    alert("Campos obligatorios");
+    return;
+  }
+
+  await addDoc(collection(db, "registros"), {
+    nombre,
+    correo,
+    mensaje,
+    fecha: new Date().toISOString()
+  });
+
+  alert("Guardado ✅");
+  cargar();
+};
+
+// MOSTRAR
+async function cargar(){
+  const lista = document.getElementById("lista");
+  lista.innerHTML = "";
+
+  const datos = await getDocs(collection(db, "registros"));
+
+  datos.forEach(doc => {
+    const d = doc.data();
+
+    lista.innerHTML += `
+      <div class="card">
+        <b>${d.nombre}</b><br>
+        ${d.correo}<br>
+        ${d.mensaje}
+      </div>
+    `;
+  });
+}
+
+cargar();
+</script>
+
+</body>
+</html>
